@@ -6,7 +6,7 @@ import { listAllProfiles } from '../lib/auth';
 import { BOARD_ICONS, FlameIcon, PlusIcon, SearchIcon, BOARD_ICON_OPTIONS, BOARD_COLOR_OPTIONS } from './icons';
 
 interface Props {
-  user: SessionUser;
+  user: SessionUser | null;
   onOpenBoard: (boardId: string) => void;
 }
 
@@ -78,7 +78,7 @@ export const Forum: React.FC<Props> = ({ user, onOpenBoard }) => {
 
       <div style={styles.layout}>
         <div style={styles.main}>
-          {user.role === 'admin' && (
+          {user?.role === 'admin' && (
             <button type="button" style={styles.createBtn} onClick={() => setShowCreate(true)}>
               <PlusIcon size={14} />
               Новый раздел
@@ -118,7 +118,7 @@ export const Forum: React.FC<Props> = ({ user, onOpenBoard }) => {
                         <span style={styles.countLabel}>сообщения</span>
                       </div>
                     </div>
-                    {user.role === 'admin' && (
+                    {user?.role === 'admin' && (
                       <button
                         type="button"
                         style={styles.deleteBtn}

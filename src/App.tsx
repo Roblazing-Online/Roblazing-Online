@@ -3,7 +3,7 @@ import { theme } from './theme';
 import { GlobalStyles } from './GlobalStyles';
 import type { SessionUser } from './types';
 import { getCurrentSessionUser, logout } from './lib/auth';
-import { AuthScreen } from './components/AuthScreen';
+import { AuthModal } from './components/AuthModal';
 import { Header } from './components/Header';
 import { Forum } from './components/Forum';
 import { Board } from './components/Board';
@@ -26,6 +26,7 @@ export const App: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [view, setView] = useState<View>({ name: 'forum' });
+  const [authModal, setAuthModal] = useState<'login' | 'register' | null>(null);
 
   useEffect(() => {
     getCurrentSessionUser()
@@ -39,21 +40,25 @@ export const App: React.FC = () => {
     setView({ name: 'forum' });
   };
 
+  const handleLoggedIn = (loggedInUser: SessionUser) => {
+    setUser(loggedInUser);
+    setAuthModal(null);
+  };
+
+  const handleNavigate = (v: 'forum' | 'members' | 'rules' | 'profile') => {
+    if (v === 'profile' && !user) {
+      setAuthModal('login');
+      return;
+    }
+    setView({ name: v });
+  };
+
   if (loading) {
     return (
       <div style={styles.loading}>
         <GlobalStyles />
         <span style={{ color: theme.textMuted }}>Загрузка…</span>
       </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <>
-        <GlobalStyles />
-        <AuthScreen onLoggedIn={setUser} />
-      </>
     );
   }
 
@@ -65,8 +70,10 @@ export const App: React.FC = () => {
       <Header
         user={user}
         active={activeNav as any}
-        onNavigate={(v) => setView({ name: v })}
+        onNavigate={handleNavigate}
         onLogout={handleLogout}
+        onOpenLogin={() => setAuthModal('login')}
+        onOpenRegister={() => setAuthModal('register')}
       />
       {view.name === 'forum' && <Forum user={user} onOpenBoard={(boardId) => setView({ name: 'board', boardId })} />}
       {view.name === 'board' && (
@@ -75,14 +82,25 @@ export const App: React.FC = () => {
           boardId={view.boardId}
           onBack={() => setView({ name: 'forum' })}
           onOpenTopic={(topicId) => setView({ name: 'topic', boardId: view.boardId, topicId })}
+          onRequireLogin={() => setAuthModal('login')}
         />
       )}
       {view.name === 'topic' && (
-        <Topic user={user} boardId={view.boardId} topicId={view.topicId} onBack={() => setView({ name: 'board', boardId: view.boardId })} />
+        <Topic
+          user={user}
+          boardId={view.boardId}
+          topicId={view.topicId}
+          onBack={() => setView({ name: 'board', boardId: view.boardId })}
+          onRequireLogin={() => setAuthModal('login')}
+        />
       )}
       {view.name === 'members' && <Members />}
       {view.name === 'rules' && <Rules />}
-      {view.name === 'profile' && <Profile user={user} onUpdated={setUser} onBack={() => setView({ name: 'forum' })} />}
+      {view.name === 'profile' && user && (
+        <Profile user={user} onUpdated={setUser} onBack={() => setView({ name: 'forum' })} />
+      )}
+
+      {authModal && <AuthModal initialMode={authModal} onClose={() => setAuthModal(null)} onLoggedIn={handleLoggedIn} />}
     </div>
   );
 };

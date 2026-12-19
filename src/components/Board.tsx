@@ -7,13 +7,14 @@ import { BOARD_ICONS, FlameIcon, PlusIcon, PencilIcon, TrashIcon, PinIcon } from
 import { EditedBadge } from './Badges';
 
 interface Props {
-  user: SessionUser;
+  user: SessionUser | null;
   boardId: string;
   onBack: () => void;
   onOpenTopic: (topicId: string) => void;
+  onRequireLogin: () => void;
 }
 
-export const Board: React.FC<Props> = ({ user, boardId, onBack, onOpenTopic }) => {
+export const Board: React.FC<Props> = ({ user, boardId, onBack, onOpenTopic, onRequireLogin }) => {
   const [board, setBoard] = useState<BoardRecord | null>(null);
   const [topics, setTopics] = useState<TopicRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,10 +34,11 @@ export const Board: React.FC<Props> = ({ user, boardId, onBack, onOpenTopic }) =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boardId]);
 
-  const canCreate = board && (board.allowUserTopics || user.role === 'admin');
-  const canModify = (t: TopicRecord) => user.role === 'admin' || user.id === t.createdBy;
+  const canCreate = board && (board.allowUserTopics || user?.role === 'admin');
+  const canModify = (t: TopicRecord) => !!user && (user.role === 'admin' || user.id === t.createdBy);
 
   const handleCreate = async (title: string, message: string) => {
+    if (!user) return;
     const res = await createTopic(boardId, title, user.id);
     if (!res.ok) {
       setError(res.error);
@@ -46,6 +48,14 @@ export const Board: React.FC<Props> = ({ user, boardId, onBack, onOpenTopic }) =
     if (!postRes.ok) setError(postRes.error);
     setShowNew(false);
     await load();
+  };
+
+  const handleNewClick = () => {
+    if (!user) {
+      onRequireLogin();
+      return;
+    }
+    setShowNew(true);
   };
 
   const IconComp = board ? BOARD_ICONS[board.icon] ?? FlameIcon : FlameIcon;
@@ -70,7 +80,7 @@ export const Board: React.FC<Props> = ({ user, boardId, onBack, onOpenTopic }) =
               <p style={{ margin: '4px 0 0', fontSize: 13.5, color: theme.textMuted }}>{board.description}</p>
             </div>
             {canCreate ? (
-              <button type="button" style={styles.createBtn} onClick={() => setShowNew(true)}>
+              <button type="button" style={styles.createBtn} onClick={handleNewClick}>
                 <PlusIcon size={14} />
                 Новая тема
               </button>
@@ -108,9 +118,9 @@ export const Board: React.FC<Props> = ({ user, boardId, onBack, onOpenTopic }) =
                     <span style={{ fontWeight: 700, color: theme.accent }}>{t.postCount}</span>
                     <span style={{ fontSize: 10, color: theme.textFaint }}>ответов</span>
                   </div>
-                  {(user.role === 'admin' || canModify(t)) && (
+                  {(user?.role === 'admin' || canModify(t)) && (
                     <div style={{ display: 'flex', gap: 4 }} onClick={(e) => e.stopPropagation()}>
-                      {user.role === 'admin' && (
+                      {user?.role === 'admin' && (
                         <button type="button" style={styles.iconBtn} onClick={() => setTopicPinned(t.id, !t.pinned).then(load)}>
                           <PinIcon size={13} filled={t.pinned} color={t.pinned ? theme.accent : theme.textMuted} />
                         </button>

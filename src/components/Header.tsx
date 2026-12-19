@@ -1,18 +1,18 @@
 import React from 'react';
 import { theme } from '../theme';
 import type { SessionUser } from '../types';
-import { RoblazingMarkIcon, ChatIcon, UsersIcon, BookIcon, LogoutIcon } from './icons';
-
-export type View = 'forum' | 'members' | 'rules' | 'profile' | { board: string } | { topic: { boardId: string; topicId: string } };
+import { RoblazingMarkIcon, ChatIcon, UsersIcon, BookIcon, LogoutIcon, LoginIcon } from './icons';
 
 interface Props {
-  user: SessionUser;
+  user: SessionUser | null;
   active: 'forum' | 'members' | 'rules' | 'profile' | 'other';
   onNavigate: (view: 'forum' | 'members' | 'rules' | 'profile') => void;
   onLogout: () => void;
+  onOpenLogin: () => void;
+  onOpenRegister: () => void;
 }
 
-export const Header: React.FC<Props> = ({ user, active, onNavigate, onLogout }) => (
+export const Header: React.FC<Props> = ({ user, active, onNavigate, onLogout, onOpenLogin, onOpenRegister }) => (
   <header style={styles.header}>
     <div style={styles.left}>
       <button type="button" style={styles.brandBtn} onClick={() => onNavigate('forum')}>
@@ -35,18 +35,32 @@ export const Header: React.FC<Props> = ({ user, active, onNavigate, onLogout }) 
       </nav>
     </div>
     <div style={styles.right}>
-      <button type="button" style={styles.userBtn} onClick={() => onNavigate('profile')}>
-        {user.avatarUrl ? (
-          <img src={user.avatarUrl} alt="" style={styles.avatar} />
-        ) : (
-          <span style={styles.avatarFallback}>{user.displayName.slice(0, 1).toUpperCase()}</span>
-        )}
-        <span style={{ color: theme.text, fontSize: 14, fontWeight: 600 }}>{user.displayName}</span>
-      </button>
-      <button type="button" style={styles.logoutBtn} onClick={onLogout}>
-        <LogoutIcon size={14} />
-        Выйти
-      </button>
+      {user ? (
+        <>
+          <button type="button" style={styles.userBtn} onClick={() => onNavigate('profile')}>
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt="" style={styles.avatar} />
+            ) : (
+              <span style={styles.avatarFallback}>{user.displayName.slice(0, 1).toUpperCase()}</span>
+            )}
+            <span style={{ color: theme.text, fontSize: 14, fontWeight: 600 }}>{user.displayName}</span>
+          </button>
+          <button type="button" style={styles.logoutBtn} onClick={onLogout}>
+            <LogoutIcon size={14} />
+            Выйти
+          </button>
+        </>
+      ) : (
+        <>
+          <button type="button" style={styles.loginBtn} onClick={onOpenLogin}>
+            <LoginIcon size={14} />
+            Войти
+          </button>
+          <button type="button" style={styles.registerBtn} onClick={onOpenRegister}>
+            Регистрация
+          </button>
+        </>
+      )}
     </div>
   </header>
 );
@@ -133,6 +147,29 @@ const styles: Record<string, React.CSSProperties> = {
     color: theme.textMuted,
     fontSize: 13,
     fontWeight: 600,
+    cursor: 'pointer',
+  },
+  loginBtn: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+    padding: '9px 16px',
+    borderRadius: 7,
+    border: `1px solid ${theme.panelBorder}`,
+    backgroundColor: 'transparent',
+    color: theme.text,
+    fontSize: 13.5,
+    fontWeight: 600,
+    cursor: 'pointer',
+  },
+  registerBtn: {
+    padding: '9px 16px',
+    borderRadius: 7,
+    border: 'none',
+    backgroundImage: theme.gradientAccent,
+    color: theme.accentText,
+    fontSize: 13.5,
+    fontWeight: 700,
     cursor: 'pointer',
   },
 };

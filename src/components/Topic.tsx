@@ -6,13 +6,14 @@ import { EditedBadge } from './Badges';
 import { PencilIcon, TrashIcon } from './icons';
 
 interface Props {
-  user: SessionUser;
+  user: SessionUser | null;
   boardId: string;
   topicId: string;
   onBack: () => void;
+  onRequireLogin: () => void;
 }
 
-export const Topic: React.FC<Props> = ({ user, boardId, topicId, onBack }) => {
+export const Topic: React.FC<Props> = ({ user, boardId, topicId, onBack, onRequireLogin }) => {
   const [topic, setTopic] = useState<TopicRecord | null>(null);
   const [posts, setPosts] = useState<PostRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,6 +35,7 @@ export const Topic: React.FC<Props> = ({ user, boardId, topicId, onBack }) => {
   }, [topicId]);
 
   const handleSend = async () => {
+    if (!user) return;
     if (!content.trim()) return;
     setSending(true);
     const res = await createPost(boardId, topicId, user.id, content);
@@ -43,7 +45,7 @@ export const Topic: React.FC<Props> = ({ user, boardId, topicId, onBack }) => {
     setSending(false);
   };
 
-  const canModify = (p: PostRecord) => user.role === 'admin' || user.id === p.authorId;
+  const canModify = (p: PostRecord) => !!user && (user.role === 'admin' || user.id === p.authorId);
 
   const handleDeletePost = async (post: PostRecord, isFirst: boolean) => {
     if (isFirst) {
@@ -91,16 +93,27 @@ export const Topic: React.FC<Props> = ({ user, boardId, topicId, onBack }) => {
           </div>
 
           <div style={styles.composer}>
-            <textarea
-              style={{ ...styles.input, resize: 'vertical' }}
-              rows={3}
-              placeholder="Написать сообщение…"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-            />
-            <button type="button" style={styles.sendBtn} onClick={handleSend} disabled={sending || !content.trim()}>
-              {sending ? 'Отправка…' : 'Отправить'}
-            </button>
+            {user ? (
+              <>
+                <textarea
+                  style={{ ...styles.input, resize: 'vertical' }}
+                  rows={3}
+                  placeholder="Написать сообщение…"
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                />
+                <button type="button" style={styles.sendBtn} onClick={handleSend} disabled={sending || !content.trim()}>
+                  {sending ? 'Отправка…' : 'Отправить'}
+                </button>
+              </>
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                <span style={{ color: theme.textMuted, fontSize: 13.5 }}>Войдите, чтобы ответить в этой теме.</span>
+                <button type="button" style={styles.sendBtn} onClick={onRequireLogin}>
+                  Войти
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}
