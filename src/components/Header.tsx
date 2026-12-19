@@ -1,7 +1,8 @@
 import React from 'react';
 import { theme } from '../theme';
 import type { SessionUser } from '../types';
-import { RoblazingMarkIcon, ChatIcon, UsersIcon, BookIcon, LogoutIcon, LoginIcon } from './icons';
+import { ChatIcon, UsersIcon, BookIcon, LogoutIcon, LoginIcon } from './icons';
+import { logoDataUrl } from '../assets/logo';
 
 interface Props {
   user: SessionUser | null;
@@ -16,7 +17,7 @@ export const Header: React.FC<Props> = ({ user, active, onNavigate, onLogout, on
   <header style={styles.header}>
     <div style={styles.left}>
       <button type="button" style={styles.brandBtn} onClick={() => onNavigate('forum')}>
-        <RoblazingMarkIcon size={32} />
+        <img src={logoDataUrl} alt="Roblazing Online" style={styles.logoImg} />
         <span style={styles.wordmark}>
           <span style={styles.top}>ROBLAZING</span>
           <span style={styles.bottom}>ONLINE</span>
@@ -108,6 +109,12 @@ const styles: Record<string, React.CSSProperties> = {
   },
   left: { display: 'flex', alignItems: 'center', gap: 28, flexWrap: 'wrap' },
   brandBtn: { display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', cursor: 'pointer', padding: 0 },
+  logoImg: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    objectFit: 'cover',
+  },
   wordmark: { display: 'flex', flexDirection: 'column', lineHeight: 1.05, textAlign: 'left' },
   top: { color: theme.text, fontWeight: 800, fontSize: 15, letterSpacing: 0.5 },
   bottom: { color: theme.accent, fontWeight: 800, fontSize: 10.5, letterSpacing: 1.5 },
